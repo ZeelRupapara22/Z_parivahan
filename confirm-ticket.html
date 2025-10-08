@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Confirm Ticket</title>
+    <link rel="stylesheet" href="nav-bar.css">
+    <link rel="stylesheet" href="pop-up.css">
+    <link rel="stylesheet" href="confirm-ticket.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+</head>
+
+<body>
+    <!-- Navbar -->
+    <header class="navbar" style="background-color: #001f3f;">
+
+        <div class="logo" style="cursor: pointer;" onclick="window.location.href = 'index.html'">Pari<span>vahan</span>
+        </div>
+
+        <div class="hamburger" id="hamburger" onclick="toggleMobileMenu()">
+            <div></div>
+            <div></div>
+            <div></div>
+        </div>
+        <!-- Desktop nav links -->
+        <nav style="display: flex; align-items: center;">
+            <div class="links">
+                <div class="link"><a href="index.html">Home</a></div>
+
+                <!-- Dropdown for Services -->
+                <div class="link dropdown">
+                    <a href="#">
+                        Services <span class="arrow">▼</span>
+                    </a>
+                    <div class="dropdown-content">
+                        <a href="booking.html">Booking</a>
+                        <a href="tracking.html">Tracking</a>
+                    </div>
+                </div>
+
+                <div class="link"><a href="contact.html">Contact</a></div>
+                <div class="link"><a href="blog.html">Blog</a></div>
+                <div class="link"><a href="about.html">About</a></div>
+            </div>
+        </nav>
+
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="mobile-menu" style="display: none;">
+            <a href="index.html" onclick="toggleMobileMenu()">Home</a>
+
+            <!-- Mobile Dropdown -->
+            <div class="mobile-dropdown">
+                <button onclick="toggleSubmenu(this)">
+                    Services <span class="arrow">▼</span>
+                </button>
+                <div class="mobile-submenu">
+                    <a href="booking.html" onclick="toggleMobileMenu()">Booking</a>
+                    <a href="tracking.html" onclick="toggleMobileMenu()">Tracking</a>
+                </div>
+            </div>
+
+            <a href="contact.html" onclick="toggleMobileMenu()">Contact</a>
+            <a href="blog.html" onclick="toggleMobileMenu()">Blog</a>
+            <a href="about.html" onclick="toggleMobileMenu()">About</a>
+        </div>
+
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <h2>Confirm Your Ticket</h2>
+
+        <div class="info" id="busInfo">Loading bus info...</div>
+        <div class="info" id="routeInfo">Loading route info...</div>
+
+        <h2>Choose Your Seat</h2>
+        <div class="seat-map" id="seatMap"></div>
+
+        <div class="price-info" id="priceInfo">
+            Total Price: ₹0
+        </div>
+
+        <form id="confirmForm">
+            <div class="modal-overlay" id="paymentModal" aria-modal="true" role="dialog" aria-labelledby="modalTitle">
+                <div class="back">
+
+                    <div class="x">
+                        <button type="button" class="close-btn" aria-label="Close payment popup"
+                            onclick="closeModal()">&times;</button>
+                        <label style="color: #fff; font-size:medium; font-weight: bold;">Cancle</label>
+                    </div>
+
+                    <div class="modal" role="document">
+
+                        <div class="modal-nav">
+
+                            <div class="brand" id="modalTitle">
+                                <img src="https://ebz-static.s3.ap-south-1.amazonaws.com/checkout-assets/images/symbol.svg"
+                                    alt="Parivahan Logo" />
+                                <div class="pop-up-logo" style="cursor: pointer;"
+                                    onclick="window.location.href = 'index.html'">
+                                    Pari<span style="color:#00aaff;">vahan</span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="modal-content" id="paymentContent" tabindex="0">
+                            <div class="payment-option" onclick="selectPaymentMethod('Credit Card')">
+                                <div class="left">
+                                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJyk1sSKF2qBHH-4BLJXKtny1zND5WePsDRw&s"
+                                        alt="Credit Card Logo" />
+                                    Credit Card
+                                </div>
+                                <div class="right">
+                                    <img src="https://img.icons8.com/color/48/mastercard-logo.png"
+                                        alt="Credit Card Icon" />
+                                </div>
+                            </div>
+
+                            <div class="payment-option" onclick="selectPaymentMethod('Debit Card')">
+                                <div class="left">
+                                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJyk1sSKF2qBHH-4BLJXKtny1zND5WePsDRw&s"
+                                        alt="Debit Card Logo" />
+                                    Debit Card
+                                </div>
+                                <div class="right">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/0/04/Visa.svg"
+                                        alt="Debit Card Icon" />
+                                </div>
+                            </div>
+
+                            <div class="payment-option" onclick="selectPaymentMethod('Cash On Board')">
+                                <div class="left">
+                                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVux2wtF3KSXQu0jPym0FhpnLA-OjeTrDtfw&s"
+                                        alt="Icon" />
+                                    Cash on Board
+                                </div>
+
+                                <div class="right">
+                                    <img src="https://e7.pngegg.com/pngimages/178/28/png-clipart-computer-icons-money-bag-bank-cash-angle-hand-thumbnail.png"
+                                        alt="Logo" />
+                                </div>
+                            </div>
+
+                            <div class="payment-option" onclick="selectPaymentMethod('UPI')">
+                                <div class="left">
+                                    <img src="https://www.svgrepo.com/show/504147/bhim.svg" alt="UPI Logo" />
+                                    UPI
+                                </div>
+
+                                <div class="right">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/UPI-Logo-vector.svg/2560px-UPI-Logo-vector.svg.png"
+                                        alt="UPI Icon" style="width: 55px; height: 27px;" />
+                                </div>
+                            </div>
+
+                            <div class="payment-option" onclick="selectPaymentMethod('Google Pay')">
+                                <div class="left">
+                                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTiyXIXt8UXj12yoxlkpim5bo4RBl4IX5J7jA&s"
+                                        alt="Google Pay Logo" />
+                                    Google Pay
+                                </div>
+                                <div class="right">
+                                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyVO9LUWF81Ov6LZR50eDNu5rNFCpkn0LwYQ&s"
+                                        alt="Google Pay Icon" style="height: 40px; width: 40px;" />
+                                </div>
+                            </div>
+
+                            <div class="payment-option" onclick="selectPaymentMethod('Paytm')">
+                                <div class="left">
+                                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRXJkTWYSFdYxnxPs3Ql0rG1Jgi7FrPlxS1_w&s"
+                                        alt="Paytm Logo" />
+                                    Paytm
+                                </div>
+                                <div class="right">
+                                    <img src="https://i.pinimg.com/474x/49/29/52/492952b850fc17b25a06e9d12837a2e8.jpg"
+                                        alt="Paytm Icon" style="height: 50px; width: 50px;" />
+                                </div>
+                            </div>
+
+                            <div class="payment-option" onclick="selectPaymentMethod('Net Banking')">
+                                <div class="left">
+                                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJOQfwPo4FZRrYdBgh7mLKtMJKQCc-VWLTFg&s"
+                                        alt="Net Banking Logo" />
+                                    Net Banking
+                                </div>
+                                <div class="right">
+                                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR_IWWpUsopoFBLuclfd5QDWHK7nvK4-BAbfAEOhXORoi8XKM3KAbnMT3WK27Pu7ukMoLU&usqp=CAU"
+                                        alt="Net Banking Icon" style="height: 40px; width: 40px;" />
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="pay-btn" id="pay-btn">
+                            <button type="button" onclick="startPayment()" id="p-btn">Pay ₹500</button>
+                        </div>
+                        <div class="loading-screen" id="loadingScreen" aria-live="polite">
+                            <div class="spinner" role="status" aria-label="Loading"></div>
+                            <p>Processing your payment...</p>
+                        </div>
+
+                        <div class="success-screen" id="successScreen" aria-live="polite"></div>
+
+                        <div class="footer">
+                            By continuing, you agree to our <a href="#">Terms</a> and <a href="#">Privacy
+                                Policy</a>.<br />
+                            PCI DSS Certified • v2.6.142
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <audio id="paytmSound" src="paytm_payment_tune.mp3"></audio>
+            <audio id="gpaySound" src="gpay.mp3"></audio>
+
+            <button type="submit" class="submit-btn" id="submit">Pay ₹</button>
+        </form>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <h3><span style="color: #fff;">Pari</span>vahan</h3>
+                <p>Reliable. Safe. Fast travel across India.</p>
+            </div>
+            <div>
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="booking.html">Service</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="blog.html">Blog</a></li>
+                    <li><a href="about.html">About</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Follow Us <span style="color: #fff; font-size: medium;">@Parivan.com</span></h4><br>
+                <div class="imgs">
+                    <img src="https://static.vecteezy.com/system/resources/thumbnails/018/930/698/small/facebook-logo-facebook-icon-transparent-free-png.png"
+                        class="fash" alt="Facebook">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQGxy1JwE3SzdwP0toMc5_VANmOD_HFEH3Pww&s"
+                        class="insta" alt="Instagram">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Google_%22G%22_logo.svg/768px-Google_%22G%22_logo.svg.png"
+                        class="google" alt="Google">
+                </div>
+                <p style="margin-top: 0px;">Facebook | Instagram | Google</p>
+            </div>
+        </div>
+        <p class="copyright">© 2025 Parivahan. All rights reserved. Managed by Zeel Rupapara.</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="confirm-ticket.js"></script>
+    <script src="nav-bar.js"></script>
+    <script src="pop-up.js"></script>
+
+</body>
+
+</html>

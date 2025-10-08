@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Parivahan Blog</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="nav-bar.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f4f9ff;
+            color: #333;
+            scroll-behavior: smooth;
+        }
+
+        /* HERO */
+        .blog-hero {
+            background: linear-gradient(to right, rgba(0, 31, 63, 0.9), rgba(7, 113, 219, 0.7)),
+                url('https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            text-align: center;
+            padding: 120px 20px 80px;
+        }
+
+        .blog-hero h1 {
+            font-size: 3.6rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px #00aaff;
+        }
+
+        .blog-hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        
+        /* SEARCH BAR */
+        .search-bar {
+            text-align: center;
+            margin-top: -30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-container {
+            position: relative;
+            width: 60%;
+            max-width: 400px;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 12px 40px 12px 20px;
+            border-radius: 30px;
+            border: none;
+            outline: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        .search-container input:focus {
+            box-shadow: 0 0 10px rgba(7, 113, 219, 0.5);
+        }
+
+        .search-container i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #007bff;
+            font-size: 18px;
+        }
+
+        /* BLOG GRID */
+        .blog-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            padding: 80px 5%;
+        }
+
+        .blog-card {
+            background: white;
+            width: 320px;
+            border-radius: 15px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: all 0.4s ease;
+            animation: fadeUp 0.8s ease;
+        }
+
+        .blog-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .blog-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .blog-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .content h3 {
+            color: #007bff;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .content p {
+            font-size: 15px;
+            color: #555;
+        }
+
+        .read-more {
+            display: inline-block;
+            margin-top: 15px;
+            color: #007bff;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .read-more:hover {
+            color: #0056b3;
+            text-decoration: underline;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* MODAL */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            max-width: 600px;
+            padding: 30px;
+            text-align: left;
+            position: relative;
+            animation: pop 0.3s ease;
+        }
+
+        @keyframes pop {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 25px;
+            color: #333;
+            cursor: pointer;
+        }
+
+        @media(max-width:768px) {
+            .blog-hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .search-container {
+                width: 85%;
+            }
+
+            .blog-grid {
+                padding: 60px 3%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <header class="navbar">
+        <!-- Centered logo -->
+        <div class="logo" style="cursor: pointer;" onclick="window.location.href = 'index.html'">Pari<span>vahan</span>
+        </div>
+
+        <!-- Hamburger icon (top right) -->
+        <div class="hamburger" id="hamburger" onclick="toggleMobileMenu()">
+            <div></div>
+            <div></div>
+            <div></div>
+        </div>
+
+        <!-- Desktop nav links -->
+        <nav style="display: flex; align-items: center;">
+            <div class="links">
+                <div class="link"><a href="index.html">Home</a></div>
+
+                <!-- Dropdown for Services -->
+                <div class="link dropdown">
+                    <a href="#">
+                        Services <span class="arrow">▼</span>
+                    </a>
+                    <div class="dropdown-content" id="dp-content">
+                        <a href="booking.html">Booking</a>
+                        <a href="tracking.html">Tracking</a>
+                    </div>
+                </div>
+
+                <div class="link"><a href="contact.html">Contact</a></div>
+                <div class="link"><a href="blog.html">Blog</a></div>
+                <div class="link"><a href="about.html">About</a></div>
+            </div>
+        </nav>
+
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="mobile-menu" style="display: none;">
+            <a href="index.html" onclick="toggleMobileMenu()">Home</a>
+
+            <!-- Mobile Dropdown -->
+            <div class="mobile-dropdown">
+                <button onclick="toggleSubmenu(this)">
+                    Services <span class="arrow">▼</span>
+                </button>
+                <div class="mobile-submenu">
+                    <a href="booking.html" onclick="toggleMobileMenu()">Booking</a>
+                    <a href="tracking.html" onclick="toggleMobileMenu()">Tracking</a>
+                </div>
+            </div>
+
+            <a href="contact.html" onclick="toggleMobileMenu()">Contact</a>
+            <a href="blog.html" onclick="toggleMobileMenu()">Blog</a>
+            <a href="about.html" onclick="toggleMobileMenu()">About Us</a>
+        </div>
+
+    </header>
+    <section class="blog-hero">
+        <h1>Pari<span style="color: #007bff;">vahan</span> Insights</h1>
+        <p>Latest trends, updates, and innovations in smart transportation.</p>
+    </section>
+
+    <!-- Search with Icon -->
+    <div class="search-bar">
+        <div class="search-container">
+            <input type="text" id="search" placeholder="Search blog posts...">
+            <i class="fas fa-search"></i>
+        </div>
+    </div>
+
+    <!-- Blog Section -->
+    <section class="blog-grid" id="blogContainer"></section>
+
+    <!-- Modal -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle"></h2>
+            <p id="modalBody"></p>
+        </div>
+    </div>
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <h3><span style="color: #fff;">Pari</span>vahan</h3>
+                <p>Reliable. Safe. Fast travel across India.</p>
+            </div>
+            <div>
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="booking.html">Service</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="blog.html">Blog</a></li>
+                    <li><a href="about.html">About</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4>Follow Us <span style="color: #fff; font-size: medium;">@Parivan.com</span></h4>
+                <br>
+
+                <div class="imgs">
+                    <img src="https://static.vecteezy.com/system/resources/thumbnails/018/930/698/small/facebook-logo-facebook-icon-transparent-free-png.png"
+                        class="fash">
+
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQGxy1JwE3SzdwP0toMc5_VANmOD_HFEH3Pww&s"
+                        class="insta">
+
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Google_%22G%22_logo.svg/768px-Google_%22G%22_logo.svg.png"
+                        class="google">
+                </div>
+                <p style="margin-top: 0px;">Facebook | Instagram | Google</p>
+
+            </div>
+        </div>
+        <p class="copyright">© 2025 Parivahan. All rights reserved. Managed by Zeel Rupapara.</p>
+    </footer>
+
+    <script src="nav-bar.js"></script>
+    <script>
+        window.addEventListener("scroll", function () {
+            const navbar = document.querySelector(".navbar");
+            if (window.scrollY > 200) {
+                navbar.classList.add("scrolled");
+                document.getElementById('dp-content').style.backgroundColor = " #001f3f";
+
+            } else {
+                navbar.classList.remove("scrolled");
+                document.getElementById('dp-content').style.backgroundColor = "rgba(0, 31, 63, 0.572)";
+            }
+        });
+
+        // Blog Data
+        const blogs = [
+            {
+                title: "Future of Smart Mobility",
+                desc: "Discover how AI and IoT are transforming transportation across cities.",
+                img: "https://www.tomorrow.city/wp-content/uploads/2023/10/2_4.jpg",
+                body: "AI-driven smart mobility integrates autonomous driving, IoT-enabled infrastructure, and real-time analytics to create safer and more efficient transportation systems."
+            },
+            {
+                title: "Electric Revolution",
+                desc: "India’s EV adoption is accelerating faster than ever before — here’s why.",
+                img: "https://www.newelectronics.co.uk/media/cnxdtf3j/auto.jpg?width=525&height=350&bgcolor=White&v=1da4dec17e73560",
+                body: "Government incentives, technological improvements, and environmental awareness are driving India’s EV transformation at record speed."
+            },
+            {
+                title: "AI Traffic Management Systems",
+                desc: "AI-powered systems are reducing traffic jams and improving road safety through predictive analytics.",
+                img: "https://miro.medium.com/1*OUZm4c4S5a1XGuhdEV-8Sw.jpeg",
+                body: "Cities are adopting intelligent traffic management systems that analyze live feeds and dynamically adjust signals to reduce congestion and emissions."
+            },
+            {
+                title: "Smart Buses with Voice Assistant",
+                desc: "AI-powered voice assistants on buses help passengers get real-time info and plan journeys hands-free.",
+                img: "https://global.epson.com/products_and_drivers/semicon/products/interface_auto/img/index_16.jpg",
+                body: "Smart buses equipped with AI voice assistants allow passengers to ask about next stops, schedules, and ticket information. This hands-free experience enhances accessibility and convenience while improving public transport efficiency."
+            },
+            {
+                title: "Smart Bus Stops of the Future",
+                desc: "Digital bus stops with live updates and solar power are enhancing commuter comfort.",
+                img: "https://imgcdn.stablediffusionweb.com/2024/11/6/83d3a31d-3b47-4e27-9adf-bae599aac3b0.jpg",
+                body: "Future bus stops will offer digital schedules, Wi-Fi, and real-time connectivity to smart city transport networks."
+            }
+        ];
+
+        // Generate Blog Cards
+        const blogContainer = document.getElementById('blogContainer');
+        blogs.forEach(blog => {
+            const card = document.createElement('div');
+            card.className = 'blog-card';
+            card.innerHTML = `
+        <img src="${blog.img}" alt="${blog.title}">
+        <div class="content">
+          <h3>${blog.title}</h3>
+          <p>${blog.desc}</p>
+          <a href="#" class="read-more">Read More →</a>
+        </div>`;
+            blogContainer.appendChild(card);
+
+            // Modal open event
+            card.querySelector('.read-more').addEventListener('click', e => {
+                e.preventDefault();
+                openModal(blog.title, blog.body);
+            });
+        });
+
+        // Search Filter
+        document.getElementById('search').addEventListener('input', function () {
+            const filter = this.value.toLowerCase();
+            document.querySelectorAll('.blog-card').forEach(card => {
+                const text = card.innerText.toLowerCase();
+                card.style.display = text.includes(filter) ? '' : 'none';
+            });
+        });
+
+        // Modal Functions
+        const modal = document.getElementById('modal');
+        function openModal(title, body) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalBody').innerText = body;
+            modal.style.display = 'flex';
+        }
+        function closeModal() { modal.style.display = 'none'; }
+        window.onclick = e => { if (e.target === modal) closeModal(); };
+    </script>
+</body>
+
+</html>

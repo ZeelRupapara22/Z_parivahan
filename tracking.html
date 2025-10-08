@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Track My Bus</title>
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+        referrerpolicy="no-referrer" />
+
+    <!-- Leaflet Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!-- Css -->
+    <link rel="stylesheet" href="track.css">
+    <link rel="stylesheet" href="nav-bar.css">
+    <style>
+        /* Loader Overlay */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            flex-direction: column;
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        .loader-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .loader-bus {
+            font-size: 60px;
+            color: #ff4141;
+            animation: bounce 1.2s infinite ease-in-out;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-18px);
+            }
+        }
+
+        .loader-dots {
+            margin-top: 15px;
+            font-size: 50px;
+            letter-spacing: 4px;
+        }
+
+        .loader-dots span {
+            opacity: 0.2;
+            animation: blink 1.5s infinite;
+        }
+
+        .loader-dots span:nth-child(2) {
+            animation-delay: 0.3s;
+        }
+
+        .loader-dots span:nth-child(3) {
+            animation-delay: 0.6s;
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* Map height */
+        #map {
+            height: 500px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="logo" style="cursor: pointer;" onclick="window.location.href = 'index.html'">Pari<span>vahan</span>
+        </div>
+        <div class="hamburger" id="hamburger" onclick="toggleMobileMenu()">
+            <div></div>
+            <div></div>
+            <div></div>
+        </div>
+        <nav style="display: flex; align-items: center; ">
+            <div class="links">
+                <div class="link"><a href="index.html">Home</a></div>
+                <div class="link"><a href="booking.html">Services</a></div>
+                <div class="link"><a href="contact.html">Contact</a></div>
+                <div class="link"><a href="blog.html">Blog</a></div>
+                <div class="link"><a href="about.html">About</a></div>
+            </div>
+        </nav>
+        <div id="mobileMenu" class="mobile-menu" style="display: none;">
+            <a href="index.html" onclick="toggleMobileMenu()">Home</a>
+            <a href="booking.html" onclick="toggleMobileMenu()">Services</a>
+            <a href="contact.html" onclick="toggleMobileMenu()">Contact</a>
+            <a href="blog.html" onclick="toggleMobileMenu()">Blog</a>
+            <a href="about.html" onclick="toggleMobileMenu()">About</a>
+              </div>
+    </header>
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="loader-content">
+            <i class="fa-solid fa-bus loader-bus"></i>
+            <p style="margin-top: 15px;">Fetching Live Bus Route</p>
+            <div class="loader-dots">
+                <span>.</span><span>.</span><span>.</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="header">
+        <h1><i class="fa-solid fa-location-dot"
+                style="color: rgb(255, 46, 46); text-shadow: 0 0 15px rgba(234, 3, 3, 0.95);"></i> Track My Bus <span
+                class="badge">Live</span></h1>
+    </div>
+
+    <main class="booking-box">
+        <div class="row">
+            <div class="col">
+                <div class="form-group">
+                    <label for="busSearch">Search Bus Number</label>
+                    <div class="search-select" id="busSelector">
+                        <i class="fa-solid fa-bus icon"></i>
+                        <input id="busSearch" class="input" placeholder="Type e.g. 3388 or full number"
+                            autocomplete="off" />
+                        <div id="suggestions" class="suggestions" style="display:none;"></div>
+                    </div>
+                    <small class="note" id="helperNote">Tip: You can type only digits (e.g. 3388) to find the bus.
+                        Full bus number is shown in the list.</small>
+                </div>
+            </div>
+            <div class="col">
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button class="btn" id="trackBtn"><i class="fa-solid fa-satellite-dish"></i> Track Bus</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="status" id="statusBar" style="display:none;">
+            <div><strong id="busTitle">—</strong>
+                <div id="routeTitle"></div>
+            </div>
+            <div class="pill info" id="whereNow">Locating…</div>
+
+        </div>
+
+        <div class="view-switch" id="viewSwitch" style="display:none;">
+            <button class="switch-btn active" id="btnMap"><i class="fa-solid fa-map"></i> Map</button>
+            <button class="switch-btn" id="btnList"><i class="fa-solid fa-list"></i> Stops</button>
+        </div>
+
+        <div id="map" class="hidden"></div>
+        <div id="listView" class="list hidden"></div>
+    </main>
+
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <h3><span style="color: #fff;">Pari</span>vahan</h3>
+                <p>Reliable. Safe. Fast travel across India.</p>
+            </div>
+            <div>
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="booking.html">Service</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="blog.html">Blog</a></li>
+                    <li><a href="about.html">About</a></li>
+                
+                </ul>
+            </div>
+            <div>
+                <h4>Follow Us <span style="color: #fff; font-size: medium;">@Parivan.com</span></h4>
+                <br>
+                <div class="imgs">
+                    <img src="https://static.vecteezy.com/system/resources/thumbnails/018/930/698/small/facebook-logo-facebook-icon-transparent-free-png.png"
+                        class="fash">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQGxy1JwE3SzdwP0toMc5_VANmOD_HFEH3Pww&s"
+                        class="insta">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Google_%22G%22_logo.svg/768px-Google_%22G%22_logo.svg.png"
+                        class="google">
+                </div>
+                <p style="margin-top: 0px;">Facebook | Instagram | Google</p>
+            </div>
+        </div>
+        <p class="copyright">© 2025 Parivahan. All rights reserved. Managed by Zeel Rupapara.</p>
+    </footer>
+
+    <script src="nav-bar.js"></script>
+    <script>
+        // Navbar scroll effect
+        window.addEventListener("scroll", function () {
+            const navbar = document.querySelector(".navbar");
+            if (window.scrollY > 200) {
+                navbar.classList.add("scrolled");
+            } else {
+                navbar.classList.remove("scrolled");
+            }
+        });
+
+        // ===== Utility Functions =====
+        function cyrb53(str, seed = 0) {
+            let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+            for (let i = 0, ch; i < str.length; i++) {
+                ch = str.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 2654435761);
+                h2 = Math.imul(h2 ^ ch, 1597334677);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+        }
+        function mulberry32(a) { return function () { var t = a += 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; } }
+
+        async function getCityCoordinates(city) {
+            const url = `https://nominatim.openstreetmap.org/search?city=${encodeURIComponent(city)}&state=Gujarat&country=India&format=json&limit=1`;
+            try {
+                const response = await fetch(url, { headers: { "User-Agent": "my-app" } });
+                const data = await response.json();
+                if (data.length > 0) return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+                alert(`${city} is not in Gujarat!...,\nPlease! Select Valid Rute...`);
+                return null;
+            } catch (err) { console.error(err); alert("Error fetching coordinates!"); return null; }
+        }
+
+        // Bus and routes
+        const BUSES = [
+            { id: "GJ03-JL-3388", number: "3388", label: "GJ03-JL-3388 — Rajkot → Dhoraji", from: "Rajkot", to: "Dhoraji", durationMin: 20 },
+
+            { id: "GJ-EXP-1001", number: "1001", label: "GJ-EXP-1001 — Ahmedabad → Surat", from: "Ahmedabad", to: "Surat", durationMin: 240 },
+            { id: "GJ-EXP-1002", number: "1002", label: "GJ-EXP-1002 — Surat → Ahmedabad", from: "Surat", to: "Ahmedabad", durationMin: 240 },
+
+            { id: "GJ-EXP-1003", number: "1003", label: "GJ-EXP-1003 — Ahmedabad → Rajkot", from: "Ahmedabad", to: "Rajkot", durationMin: 300 },
+            { id: "GJ-EXP-1004", number: "1004", label: "GJ-EXP-1004 — Rajkot → Ahmedabad", from: "Rajkot", to: "Ahmedabad", durationMin: 300 },
+
+            { id: "GJ-EXP-1007", number: "1007", label: "GJ-EXP-1007 — Ahmedabad → Jamnagar", from: "Ahmedabad", to: "Jamnagar", durationMin: 360 },
+            { id: "GJ-EXP-1008", number: "1008", label: "GJ-EXP-1008 — Jamnagar → Ahmedabad", from: "Jamnagar", to: "Ahmedabad", durationMin: 360 },
+
+            { id: "GJ-EXP-1009", number: "1009", label: "GJ-EXP-1009 — Ahmedabad → Junagadh", from: "Ahmedabad", to: "Junagadh", durationMin: 360 },
+            { id: "GJ-EXP-1010", number: "1010", label: "GJ-EXP-1010 — Junagadh → Ahmedabad", from: "Junagadh", to: "Ahmedabad", durationMin: 360 },
+
+            { id: "GJ-EXP-1011", number: "1011", label: "GJ-EXP-1011 — Ahmedabad → Porbandar", from: "Ahmedabad", to: "Porbandar", durationMin: 420 },
+            { id: "GJ-EXP-1012", number: "1012", label: "GJ-EXP-1012 — Porbandar → Ahmedabad", from: "Porbandar", to: "Ahmedabad", durationMin: 420 },
+
+            { id: "GJ-EXP-1015", number: "1015", label: "GJ-EXP-1015 — Rajkot → Dhoraji", from: "Rajkot", to: "Dhoraji", durationMin: 120 },
+            { id: "GJ-EXP-1016", number: "1016", label: "GJ-EXP-1016 — Dhoraji → Rajkot", from: "Dhoraji", to: "Rajkot", durationMin: 120 },
+
+            { id: "GJ-EXP-1017", number: "1017", label: "GJ-EXP-1017 — Rajkot → Somnath", from: "Rajkot", to: "Somnath", durationMin: 240 },
+            { id: "GJ-EXP-1018", number: "1018", label: "GJ-EXP-1018 — Somnath → Rajkot", from: "Somnath", to: "Rajkot", durationMin: 240 },
+            
+            { id: "GJ-EXP-1021", number: "1021", label: "GJ-EXP-1021 — Surat → Vadodara", from: "Surat", to: "Vadodara", durationMin: 180 },
+            { id: "GJ-EXP-1022", number: "1022", label: "GJ-EXP-1022 — Vadodara → Surat", from: "Vadodara", to: "Surat", durationMin: 180 },
+
+            { id: "GJ-EXP-1023", number: "1023", label: "GJ-EXP-1023 — Surat → Rajkot", from: "Surat", to: "Rajkot", durationMin: 420 },
+            { id: "GJ-EXP-1024", number: "1024", label: "GJ-EXP-1024 — Rajkot → Surat", from: "Rajkot", to: "Surat", durationMin: 420 },
+
+            { id: "RJ-DEL-8842", number: "8842", label: "RJ-DEL-8842 — Jaipur → Delhi", from: "Jaipur", to: "Delhi", durationMin: 320 },
+            { id: "MH-MAA-7780", number: "7780", label: "MH-MAA-7780 — Pune → Mumbai", from: "Pune", to: "Mumbai", durationMin: 210 }
+
+        ];
+
+        const ROUTE_CANDIDATES = {
+            "Rajkot|Dhoraji": ["Gondal", "Jetpur"],
+            "Dhoraji|Rajkot": ["Jetpur", "Gondal",],
+
+            // Gujarat major routes
+            "Ahmedabad|Surat": ["Nadiad", "Anand", "Vadodara", "Bharuch", "Ankleshwar", "Kamrej"],
+            "Surat|Ahmedabad": ["Navsari", "Kamrej", "Ankleshwar", "Bharuch", "Vadodara", "Anand", "Nadiad"],
+
+            "Ahmedabad|Rajkot": ["Bavla", "Limbdi", "Sayla", "Chotila", "Rajkot"],
+            "Rajkot|Ahmedabad": ["Rajkot", "Chotila", "Sayla", "Limbdi", "Bavla"],
+
+            "Ahmedabad|Jamnagar": ["Sanand", "Limbdi", "Chotila", "Rajkot", "Dhrol", "Jamnagar"],
+            "Jamnagar|Ahmedabad": ["Jamnagar", "Dhrol", "Rajkot", "Chotila", "Limbdi", "Sanand"],
+
+            "Ahmedabad|Junagadh": ["Sanand", "Limbdi", "Chotila", "Rajkot", "Jetpur", "Junagadh"],
+            "Junagadh|Ahmedabad": ["Junagadh", "Jetpur", "Rajkot", "Chotila", "Limbdi", "Sanand"],
+
+            "Ahmedabad|Porbandar": ["Sanand", "Limbdi", "Chotila", "Rajkot", "Gondal", "Jetpur", "Dhoraji", "Keshod", "Porbandar"],
+            "Porbandar|Ahmedabad": ["Porbandar", "Keshod", "Dhoraji", "Jetpur", "Gondal", "Rajkot", "Chotila", "Limbdi", "Sanand"],
+
+            "Rajkot|Somnath": ["Gondal", "Jetpur", "Junagadh", "Keshod", "Veraval", "Somnath"],
+            "Somnath|Rajkot": ["Somnath", "Veraval", "Keshod", "Junagadh", "Jetpur", "Gondal"],
+
+            "Surat|Vadodara": ["Kamrej", "Ankleshwar", "Bharuch", "Vadodara"],
+            "Vadodara|Surat": ["Vadodara", "Bharuch", "Ankleshwar", "Kamrej"],
+
+            "Surat|Rajkot": ["Kamrej", "Bharuch", "Vadodara", "Limbdi", "Chotila", "Rajkot"],
+            "Rajkot|Surat": ["Rajkot", "Chotila", "Limbdi", "Vadodara", "Bharuch", "Kamrej"],
+
+        };
+        // ===== Searchable Dropdown =====
+        const busInput = document.getElementById('busSearch');
+        const sugg = document.getElementById('suggestions');
+        const busSelector = document.getElementById('busSelector');
+
+        function renderSuggestions(query = "") {
+            const q = query.trim().toLowerCase();
+            const onlyDigits = q.replace(/\D/g, '');
+            const items = BUSES.filter(b => {
+                const text = (b.id + " " + b.number + " " + b.label).toLowerCase();
+                return q === '' || text.includes(q) || (onlyDigits && b.number.includes(onlyDigits));
+            });
+            if (items.length === 0) { sugg.style.display = 'none'; sugg.innerHTML = ''; return; }
+            sugg.innerHTML = items.map(b => `
+        <div class="suggestion-item" data-id="${b.id}">
+          <span>${b.label}</span>
+          <small>#${b.number}</small>
+        </div>`).join('');
+            sugg.style.display = 'block';
+        }
+
+        busInput.addEventListener('input', (e) => { renderSuggestions(e.target.value); });
+        busInput.addEventListener('focus', () => { renderSuggestions(busInput.value); });
+        document.addEventListener('click', (e) => { if (!busSelector.contains(e.target)) sugg.style.display = 'none'; });
+        sugg.addEventListener('click', (e) => {
+            const item = e.target.closest('.suggestion-item');
+            if (!item) return; const bus = BUSES.find(b => b.id === item.dataset.id);
+            busInput.value = bus.label; busInput.dataset.busId = bus.id; sugg.style.display = 'none';
+        });
+
+        // ===== Tracking =====
+        let map, markersLayer, routeLine, currentMarker, lastTimer;
+        const mapEl = document.getElementById('map');
+        const listEl = document.getElementById('listView');
+        const trackBtn = document.getElementById('trackBtn');
+        const statusBar = document.getElementById('statusBar');
+        const busTitle = document.getElementById('busTitle');
+        const routeTitle = document.getElementById('routeTitle');
+        const whereNow = document.getElementById('whereNow');
+        //const etaPill = document.getElementById('etaPill');
+        const viewSwitch = document.getElementById('viewSwitch');
+
+        function pickDeterministicStops(bus) {
+            const key = `${bus.from}|${bus.to}`;
+            const pool = ROUTE_CANDIDATES[key] || [];
+            const seed = cyrb53(bus.id);
+            const rng = mulberry32(seed);
+            const selected = new Set();
+            while (selected.size < Math.min(5, pool.length)) {
+                selected.add(Math.floor(rng() * pool.length));
+            }
+            const stops = Array.from(selected).sort((a, b) => a - b).map(i => pool[i]);
+            return stops;
+        }
+
+        async function buildRoute(bus) {
+            const midStops = pickDeterministicStops(bus);
+            const allStops = [bus.from, ...midStops, bus.to];
+
+            const points = [];
+            for (let stop of allStops) {
+                const coords = await getCityCoordinates(stop);
+                if (!coords) {
+                    alert(`Could not fetch coordinates for ${stop}`);
+                    return null;
+                    location.reload();
+                }
+                points.push(coords);
+            }
+            return { names: allStops, points };
+        }
+
+        function interpolate(a, b, t) { return { lat: a.lat + (b.lat - a.lat) * t, lng: a.lng + (b.lng - a.lng) * t }; }
+        function haversine(a, b) {
+            const R = 6371e3; const φ1 = a.lat * Math.PI / 180, φ2 = b.lat * Math.PI / 180; const dφ = (b.lat - a.lat) * Math.PI / 180; const dλ = (b.lng - a.lng) * Math.PI / 180;
+            const s = Math.sin(dφ / 2) ** 2 + Math.cos(φ1) * Math.cos(φ2) * Math.sin(dλ / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(s));
+        }
+
+        function computeStationStatus(names, pts, cur) {
+            let nearestIdx = 0; let best = Infinity;
+            for (let i = 0; i < pts.length; i++) { const d = haversine(pts[i], cur); if (d < best) { best = d; nearestIdx = i; } }
+            const reached = best < 1200 ? nearestIdx : Math.max(0, nearestIdx - 1);
+            return { reached };
+        }
+
+        function renderList(bus, names, pts, cur) {
+            const { reached } = computeStationStatus(names, pts, cur);
+            const rows = names.map((n, i) => {
+                const state = i < reached ? 'done' : (i === reached ? 'current' : '');
+                const dotClass = state === 'done' ? 'dot done' : state === 'current' ? 'dot current' : 'dot';
+                const tag = i === 0 ? 'Departure' : (i === names.length - 1 ? 'Destination' : 'Stop');
+                return `<div class="stops">
+          <div class="${dotClass}"></div>
+          <div>
+            <div class="stop-title">${n}</div>
+            <div style="color:#6b7280;font-size:13px">${tag}</div>
+          </div>
+          <div><span class="badge-soft">${i < reached ? 'Passed' : (i === reached ? 'Arrived' : 'Upcoming')}</span></div>
+        </div>`;
+            }).join('');
+            listEl.innerHTML = rows;
+        }
+
+        function initMap() {
+            if (map) return;
+            map = L.map('map');
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+            markersLayer = L.layerGroup().addTo(map);
+        }
+
+        const FIXED_CURRENT = {
+            "Rajkot|Dhoraji": "Gondal",
+            "Dhoraji|Rajkot": "Jetpur",
+
+            "Ahmedabad|Surat": "Bharuch",
+            "Surat|Ahmedabad": "Kamrej",
+
+            "Ahmedabad|Rajkot": "Sayla",
+            "Rajkot|Ahmedabad": "Sayla",
+
+            "Ahmedabad|Jamnagar": "Rajkot",
+            "Jamnagar|Ahmedabad": "Rajkot",
+
+            "Ahmedabad|Junagadh": "Chotila",
+            "Junagadh|Ahmedabad": "Rajkot",
+
+            "Ahmedabad|Porbandar": "Dhoraji",
+            "Porbandar|Ahmedabad": "Dhoraji",
+
+            "Rajkot|Somnath": "Junagadh",
+            "Somnath|Rajkot": "Junagadh",
+
+            "Surat|Vadodara": "Bharuch",
+            "Vadodara|Surat": "Bharuch",
+
+            "Surat|Rajkot": "Vadodara",
+            "Rajkot|Surat": "Vadodara"
+
+        };
+
+        function renderMap(bus, names, pts) {
+            initMap();
+            markersLayer.clearLayers();
+            if (routeLine) routeLine.remove();
+            if (currentMarker) currentMarker.remove();
+
+            // Draw route polyline
+            routeLine = L.polyline(pts.map(p => [p.lat, p.lng]), { color: '#2196f3', weight: 5, opacity: 0.8 }).addTo(map);
+
+            // Icons
+            const startIcon = L.divIcon({ className: '', html: '<div style="background:#10b981;border:3px solid #fff;width:18px;height:18px;border-radius:999px;box-shadow:0 0 0 6px rgba(16,185,129,.25)"></div>', iconSize: [18, 18] });
+            const endIcon = L.divIcon({ className: '', html: '<div style="background:#ef4444;border:3px solid #fff;width:18px;height:18px;border-radius:999px;box-shadow:0 0 0 6px rgba(239,68,68,.22)"></div>', iconSize: [18, 18] });
+            const stopIcon = L.divIcon({ className: '', html: '<div style="background:#0ea5e9;border:3px solid #fff;width:14px;height:14px;border-radius:999px;opacity:.9;"></div>', iconSize: [14, 14] });
+            const busIcon = L.divIcon({ className: '', html: `<div style="width: 45px; height: 45px; border-radius: 50%; background: #ff4141; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.35);"><i class="fa-solid fa-bus" style="color: white; font-size: 22px;"></i></div>`, iconSize: [45, 45], iconAnchor: [22, 22] });
+
+            // Add markers for stops
+            L.marker([pts[0].lat, pts[0].lng], { icon: startIcon }).addTo(markersLayer).bindPopup(`<b>Departure</b><br>${names[0]}`);
+            for (let i = 1; i < pts.length - 1; i++) L.marker([pts[i].lat, pts[i].lng], { icon: stopIcon }).addTo(markersLayer).bindPopup(`<b>Stop</b><br>${names[i]}`);
+            L.marker([pts[pts.length - 1].lat, pts[pts.length - 1].lng], { icon: endIcon }).addTo(markersLayer).bindPopup(`<b>Destination</b><br>${names[names.length - 1]}`);
+
+            // Fit map to route
+            const bounds = L.latLngBounds(pts.map(p => [p.lat, p.lng]));
+            map.fitBounds(bounds.pad(0.2));
+
+            // ===== Place bus at fixed stop =====
+            const routeKey = `${bus.from}|${bus.to}`;
+            const currentStopName = FIXED_CURRENT[routeKey] || bus.from;
+            const curIdx = names.indexOf(currentStopName);
+            const curCoords = pts[curIdx] || pts[0];
+
+            if (!currentMarker) {
+                currentMarker = L.marker([curCoords.lat, curCoords.lng], { icon: busIcon })
+                    .addTo(markersLayer)
+                    .bindPopup(`📍 Current Location<br><b>${currentStopName}</b>`)
+                    .openPopup();
+            } else {
+                currentMarker
+                    .setLatLng([curCoords.lat, curCoords.lng])
+                    .bindPopup(`📍 Current Location<br><b>${currentStopName}</b>`)
+                    .openPopup();
+            }
+
+            whereNow.textContent = `At ${currentStopName}`;
+
+            renderList(bus, names, pts, curCoords);
+        }
+
+        function pointAlong(points, frac) {
+            let segLen = [], total = 0;
+            for (let i = 0; i < points.length - 1; i++) { const d = haversine(points[i], points[i + 1]); segLen.push(d); total += d; }
+            let dist = total * frac;
+            for (let i = 0; i < segLen.length; i++) {
+                if (dist <= segLen[i]) {
+                    const t = dist / segLen[i]; return interpolate(points[i], points[i + 1], t);
+                } dist -= segLen[i];
+            }
+            return points[points.length - 1];
+        }
+
+        trackBtn.addEventListener('click', async () => {
+            const busId = busInput.dataset.busId; if (!busId) return alert('Select a bus first!');
+            const bus = BUSES.find(b => b.id === busId); if (!bus) return;
+
+            document.getElementById('loader').style.display = 'flex';
+            const route = await buildRoute(bus);
+            document.getElementById('loader').style.display = 'none';
+            if (!route) return;
+
+            busTitle.textContent = bus.label;
+            routeTitle.textContent = `${bus.from} → ${bus.to}`;
+            statusBar.style.display = 'flex';
+            mapEl.classList.remove('hidden');
+            viewSwitch.style.display = 'flex';
+            renderMap(bus, route.names, route.points);
+        });
+
+        // Map/List toggle
+        document.getElementById('btnMap').addEventListener('click', () => {
+            mapEl.classList.remove('hidden'); listEl.classList.add('hidden');
+            document.getElementById('btnMap').classList.add('active'); document.getElementById('btnList').classList.remove('active');
+        });
+        document.getElementById('btnList').addEventListener('click', () => {
+            mapEl.classList.add('hidden'); listEl.classList.remove('hidden');
+            document.getElementById('btnList').classList.add('active'); document.getElementById('btnMap').classList.remove('active');
+        });
+    </script>
+</body>
+
+</html>

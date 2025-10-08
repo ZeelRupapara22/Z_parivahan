@@ -1,0 +1,434 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #eef2f3;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.back {
+    display: flex;
+    flex-direction: column;
+    background-image: url('https://ebz-static.s3.ap-south-1.amazonaws.com/checkout-assets/Layout/mobile_bg.svg');
+    background-repeat: no-repeat;
+    background-size: cover;
+    border: none;
+    border-radius: 10px;
+    padding: 20px 20px 30px 20px;
+    animation: zoomIn 0.5s ease forwards;
+    max-height: 95vh;
+}
+
+.open-btn {
+    display: inline-block;
+    margin: 100px auto;
+    padding: 14px 28px;
+    background-color: #352efc;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.open-btn:hover {
+    background-color: #271dc0;
+}
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.5);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    backdrop-filter: blur(4px);
+}
+
+.modal {
+    background: #fff url('https://www.transparenttextures.com/patterns/symphony.png');
+    width: 440px;
+    max-height: 90vh;
+    border-radius: 12px;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    animation: zoomIn 0.5s ease forwards;
+    overflow: hidden;
+}
+
+@keyframes zoomIn {
+    from {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.modal-nav {
+    background: #012b55;
+    height: 90px;
+    color: white;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-nav .brand {
+    font-weight: 700;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.modal-nav img {
+    height: 40px;
+    border-radius: 40px;
+    filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.25));
+}
+
+.close-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    font-size: 21px;
+    font-weight: 650;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.2s ease;
+    border-radius: 50%;
+    border: none;
+    color: #555;
+    margin-right: 10px;
+}
+
+.x {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    margin: 5px 5px 10px 5px;
+}
+
+.close-btn:hover {
+    transform: rotate(90deg);
+    background: #00aaff;
+    color: #fff;
+}
+
+.modal-content {
+    padding: 16px 20px;
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #888 #ddd;
+}
+
+.modal-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.modal-content::-webkit-scrollbar-track {
+    background: #ddd;
+    border-radius: 6px;
+}
+
+.modal-content::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 6px;
+    transition: background-color 0.3s ease;
+}
+
+.modal-content::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+.payment-option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    user-select: none;
+    background: #fafafa;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.payment-option:hover {
+    background-color: #f0f6ff;
+    box-shadow: 0 4px 10px rgba(53, 46, 252, 0.25);
+}
+
+.payment-option.selected {
+    background-color: #dbeafe;
+    border-left: 5px solid #2563eb;
+    box-shadow: 0 6px 15px rgba(37, 99, 235, 0.4);
+}
+
+.payment-option .left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+    font-weight: 600;
+    font-size: 16px;
+    color: #222;
+}
+
+.payment-option .left img {
+    height: 40px;
+    width: 40px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.1));
+    border-radius: 6px;
+    background: white;
+    padding: 1px;
+}
+
+.payment-option .right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 50px;
+    justify-content: flex-end;
+}
+
+.payment-option .right img {
+    height: 42px;
+    width: 42px;
+}
+
+.pay-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-top: 20px;
+    width: 100%;
+}
+
+.pay-btn button {
+    width: 90%;
+    height: 50px;
+    background-color: #1ba94c;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(27, 169, 76, 0.6);
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.pay-btn button:hover {
+    background-color: #15803d;
+    box-shadow: 0 6px 15px rgba(21, 128, 61, 0.8);
+}
+
+.loading-screen,
+.success-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    /* padding: 40px 20px; */
+    padding: 40px 20px 2px 20px;
+    text-align: center;
+    color: #333;
+}
+
+.loading-screen .spinner {
+    width: 48px;
+    height: 48px;
+    border: 5px solid #ccc;
+    border-top: 5px solid #352efc;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 20px;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.successScreen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.success-screen .checkmark {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background-color: #4CAF50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: pop 0.5s ease-out;
+    margin-bottom: 16px;
+    box-shadow: 0 0 15px #4caf50cc;
+    position: relative;
+}
+
+.success-screen .checkmark::before {
+    content: '✔';
+    color: white;
+    font-size: 36px;
+    font-weight: 700;
+    text-shadow: 0 0 4px rgba(255, 255, 255, 0.5);
+}
+
+@keyframes pop {
+    0% {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.footer {
+    padding: 14px 20px;
+    font-size: 11px;
+    text-align: center;
+    color: #999;
+    border-top: 1px solid #eee;
+    user-select: none;
+}
+
+a {
+    color: #352efc;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.pop-up-logo {
+    width: 35%;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+/* ======= Responsive CSS ======= */
+
+/* Base improvements for all screen sizes */
+.modal {
+   
+    max-width: 440px;
+    max-height: 90vh;
+}
+
+/* Small devices (up to 600px) */
+@media (max-width: 600px) {
+
+    .back {
+        max-height: 75vh;
+    }
+
+    .modal {
+        width: 95vw;
+        max-width: 95vw;
+        max-height: 90vh;
+        border-radius: 10px;
+        padding: 0;
+    }
+
+    .modal-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        height: auto;
+        padding: 12px 16px;
+        gap: 8px;
+    }
+
+    .modal-nav .brand {
+        font-size: 16px;
+    }
+
+    .modal-nav img {
+        height: 32px;
+    }
+
+    .close-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 20px;
+        margin: 0 5px 0 0;
+        align-self: flex-start;
+    }
+
+    .modal-content {
+        padding: 14px 16px;
+    }
+
+    .payment-option {
+        flex-direction: row;
+        /* ✅ keep inline */
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .payment-option .left {
+        font-size: 14px;
+        gap: 10px;
+    }
+
+    .payment-option .right {
+        margin-top: 0;
+        /* ✅ prevent dropping */
+        width: auto;
+        gap: 8px;
+    }
+
+    .payment-option .left img,
+    .payment-option .right img {
+        height: 32px;
+        width: 32px;
+    }
+
+    .pay-btn button {
+        width: 100%;
+        font-size: 15px;
+        height: 48px;
+    }
+
+    .pop-up-logo {
+        width: 70%;
+        font-size: 24px;
+        text-align: center;
+    }
+}
